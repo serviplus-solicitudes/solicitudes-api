@@ -1,0 +1,90 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: solicitudes-api
+  profiles:
+    active: dev
+
+  # Sprint 0 Database Strategy: Use in-memory H2 database for dev profile, Postgres for prod
+  datasource:
+    url: jdbc:h2:mem:solicitudesdb;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Caching configuration
+  cache:
+    type: caffeine
+    cache-names: solicitudes, metricas
+
+  # Redis L2 Configuration
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      password: ${SPRING_DATA_REDIS_PASSWORD:}
+
+# Asymmetric Cryptography & JWT Security
+security:
+  jwt:
+    public-key: ${SECURITY_JWT_PUBLIC_KEY:}
+
+# Storage Configuration (Local Volume mock for Supabase storage)
+storage:
+  local-path: ${STORAGE_LOCAL_PATH:./storage}
+
+# OpenAPI Swagger docs configuration
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+
+# Custom Thread Pools for Asynchronous background executions (HU-06)
+async:
+  executor:
+    export:
+      core-pool-size: 5
+      max-pool-size: 10
+      queue-capacity: 50
+      thread-name-prefix: ExportExecutor-
+    notification:
+      core-pool-size: 3
+      max-pool-size: 5
+      queue-capacity: 20
+      thread-name-prefix: MailExecutor-
+
+---
+# Production Profile Configurations
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:traceability}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false

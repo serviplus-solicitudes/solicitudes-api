@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # L2 Caching Service
+  redis:
+    image: redis:7.2-alpine
+    container_name: traceability-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - traceability-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  # Solicitudes REST API Backend
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: solicitudes-api-backend
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    depends_on:
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    networks:
+      - traceability-network
+    volumes:
+      - mock-storage:/app/storage
+    restart: unless-stopped
+
+networks:
+  traceability-network:
+    name: traceability-network
+    driver: bridge
+
+volumes:
+  mock-storage:
+    name: traceability-mock-storage
+    driver: local

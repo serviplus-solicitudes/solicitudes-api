@@ -1,0 +1,26 @@
+# Build folder and local environment variables
+target/
+build/
+.env
+*.log
+
+# Git files
+.git/
+.gitignore
+
+# OS specific files
+.DS_Store
+Thumbs.db
+
+# IDE workspace configurations
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+
+# Test output directories
+coverage/
+.mvn/wrapper/
+mvnw
+mvnw.cmd
